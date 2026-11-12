@@ -1,0 +1,37 @@
+--- a/app.py	2026-11-12 18:03:13.695553752 +0300
++++ b/app.py	2026-11-12 18:03:32.670031731 +0300
+@@ -97,14 +97,15 @@
+         username = params.get("username", [""])[0]
+         password = params.get("password", [""])[0]
+ 
+-        # УЯЗВИМО: значения подставляются в запрос напрямую (конкатенация строк).
+-        # Ввод вида  ' OR '1'='1  ломает логику запроса.
++        # ИСПРАВЛЕНО: параметризованный запрос. Значения передаются
++        # отдельно от текста SQL, кавычки во вводе больше не меняют
++        # структуру запроса — SQL-инъекция невозможна.
+         query = (
+             "SELECT username, role FROM users "
+-            f"WHERE username = '{username}' AND password = '{password}'"
++            "WHERE username = ? AND password = ?"
+         )
+         try:
+-            rows = _conn.execute(query).fetchall()
++            rows = _conn.execute(query, (username, password)).fetchall()
+         except sqlite3.Error as e:
+             return PAGE.format(result=f"<p>Ошибка запроса: {e}</p>")
+ 
+@@ -118,9 +119,11 @@
+     # ---------- УЯЗВИМОСТЬ 2: отражённый XSS ----------
+     def handle_hello(self, params):
+         name = params.get("name", [""])[0]
+-        # УЯЗВИМО: ввод пользователя вставляется в HTML без экранирования.
+-        # Ввод вида  <script>alert(1)</script>  выполнится в браузере.
+-        return PAGE.format(result=f"<p>Привет, {name}!</p>")
++        # ИСПРАВЛЕНО: ввод экранируется перед вставкой в HTML.
++        # html.escape превращает < > & " в безопасные сущности,
++        # поэтому переданный <script> не выполнится в браузере.
++        safe_name = html.escape(name)
++        return PAGE.format(result=f"<p>Привет, {safe_name}!</p>")
+ 
+     def log_message(self, *args):
+         pass  # тихий лог

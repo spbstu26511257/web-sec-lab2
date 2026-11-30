@@ -85,7 +85,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         else:
             self._send("<h1>404</h1>", status=404)
 
-    # ---------- УЯЗВИМОСТЬ 1: SQL-инъекция ----------
+    # УЯЗВИМОСТЬ 1: SQL-инъекция
     def handle_login(self, params):
         username = params.get("username", [""])[0]
         password = params.get("password", [""])[0]
@@ -108,7 +108,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             msg = "<p>Неверный логин или пароль.</p>"
         return PAGE.format(result=msg)
 
-    # ---------- УЯЗВИМОСТЬ 2: отражённый XSS ----------
+    #УЯЗВИМОСТЬ 2: отражённый XSS
     def handle_hello(self, params):
         name = params.get("name", [""])[0]
         # УЯЗВИМО: ввод пользователя вставляется в HTML без экранирования.
